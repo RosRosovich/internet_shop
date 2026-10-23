@@ -7,6 +7,7 @@ import { useDocumentTitle } from "../../shared/hooks/useDocumentTitle";
 import { ProductListHeader } from "./components/ProductListHeader";
 import { ProductGrid } from "./components/ProductGrid";
 import { ProductTable } from "./components/ProductTable";
+import { ProductCategoriesView } from "./components/ProductCategoriesView";
 import { useCatalogView } from "./hooks/useCatalogView";
 
 export default function ProductListPage() {
@@ -31,27 +32,19 @@ export default function ProductListPage() {
     setPendingDeleteId(null);
   };
 
+  const commonProps = {
+    products,
+    onEdit: (id) => navigate(`/product/${id}/edit`),
+    onDelete: setPendingDeleteId,
+  };
+
   return (
     <Box>
-      <ProductListHeader
-        count={products.length}
-        view={view}
-        onViewChange={setView}
-      />
+      <ProductListHeader count={products.length} view={view} onViewChange={setView} />
 
-      {view === "grid" ? (
-        <ProductGrid
-          products={products}
-          onEdit={(id) => navigate(`/product/${id}/edit`)}
-          onDelete={setPendingDeleteId}
-        />
-      ) : (
-        <ProductTable
-          products={products}
-          onEdit={(id) => navigate(`/product/${id}/edit`)}
-          onDelete={setPendingDeleteId}
-        />
-      )}
+      {view === "grid" && <ProductGrid {...commonProps} />}
+      {view === "list" && <ProductTable {...commonProps} />}
+      {view === "categories" && <ProductCategoriesView />}
 
       <ConfirmDialog
         open={pendingDeleteId !== null}

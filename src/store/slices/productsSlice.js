@@ -1,5 +1,6 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, createSelector } from "@reduxjs/toolkit";
 import ProductAPI from "../../shared/services/productService";
+import { CATEGORIES } from "../../shared/constants/categories";
 
 const initialState = {
   items: ProductAPI.all(),
@@ -11,17 +12,22 @@ const initialState = {
 const productsSlice = createSlice({
   name: "products",
   initialState,
-  reducers: {
-  },
+  reducers: {},
 });
 
-// селекторы
 export const selectProducts = (state) => state.products.items;
 export const selectProductsStatus = (state) => state.products.status;
 export const selectProductsError = (state) => state.products.error;
 export const selectPendingDeleteId = (state) => state.products.pendingDeleteId;
-export const selectProductsCount = (state) => state.products.items.length;
 
-export const {} = productsSlice.actions;
+export const selectCategories = () => CATEGORIES;
+
+export const selectProductsByCategory = createSelector(
+  [selectProducts, (_, category) => category],
+  (items, category) => {
+    if (!category) return [];
+    return items.filter((p) => p.category === category);
+  }
+);
 
 export default productsSlice.reducer;

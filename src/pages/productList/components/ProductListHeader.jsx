@@ -24,6 +24,7 @@ export function ProductListHeader({ count, view, onViewChange }) {
 
       <Stack direction="row" spacing={1} alignItems="center">
         <ViewSwitcher view={view} onChange={onViewChange} />
+        
         <AppButton
           variant="primary"
           startIcon={<AddIcon />}
