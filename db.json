@@ -1,0 +1,22 @@
+{
+  "products": [
+    { "id": "aBc1D2e3F4g", "name": "Ноутбук Lenovo", "price": 1850, "category": "Электроника", "stock": 12 },
+    { "id": "hI5jK6l7M8n", "name": "Смартфон Xiaomi", "price": 850, "category": "Электроника", "stock": 30 },
+    { "id": "oP9qR0s1T2u", "name": "Наушники Sony", "price": 270, "category": "Электроника", "stock": 5 },
+    
+    { "id": "vW3xY4z5A6b", "name": "Кроссовки Nike", "price": 320, "category": "Одежда и обувь", "stock": 18 },
+    { "id": "C7dE8fG9hI0j", "name": "Футболка Basic", "price": 45, "category": "Одежда и обувь", "stock": 50 },
+    
+    { "id": "kL1mN2oP3q4", "name": "Кофемашина De'Longhi", "price": 620, "category": "Дом и сад", "stock": 7 },
+    { "id": "rS5tU6vW7x8", "name": "Набор кастрюль", "price": 150, "category": "Дом и сад", "stock": 0 },
+    
+    { "id": "yZ9aB0cD1e2", "name": "Крем для лица", "price": 35, "category": "Красота и здоровье", "stock": 100 },
+    { "id": "fG3hI4jK5l6", "name": "Шампунь Head & Shoulders", "price": 15, "category": "Красота и здоровье", "stock": 40 },
+    
+    { "id": "mN7oP8qR9s0", "name": "Гантели 5 кг", "price": 80, "category": "Спорт и отдых", "stock": 15 },
+    { "id": "tU1vW2xY3z4", "name": "Коврик для йоги", "price": 55, "category": "Спорт и отдых", "stock": 22 },
+    
+    { "id": "aB5cD6eF7g8", "name": "Конструктор LEGO", "price": 120, "category": "Детские товары", "stock": 25 },
+    { "id": "hI9jK0lM1n2", "name": "Кукла Barbie", "price": 65, "category": "Детские товары", "stock": 10 }
+  ]
+}

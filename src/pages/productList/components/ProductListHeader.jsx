@@ -1,5 +1,5 @@
 import { Stack, Typography, Box } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
+import { Add as AddIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { AppButton } from "../../../shared/components/AppButton";
 import { ViewSwitcher } from "./ViewSwitcher";
@@ -24,7 +24,6 @@ export function ProductListHeader({ count, view, onViewChange }) {
 
       <Stack direction="row" spacing={1} alignItems="center">
         <ViewSwitcher view={view} onChange={onViewChange} />
-        
         <AppButton
           variant="primary"
           startIcon={<AddIcon />}

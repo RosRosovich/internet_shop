@@ -1,37 +1,34 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { Box, Typography, Stack, Grid } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import ProductAPI from "../../shared/services/productService";
+import { ArrowBack } from "@mui/icons-material";
+import { fetchProducts } from "../../store/actions/productActions";
+import { selectProductsStatus, selectProductsByCategory } from "../../store/slices/productsSlice";
 import { ProductCard } from "../productList/components/ProductCard";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { AppButton } from "../../shared/components/AppButton";
+import { Loader } from "../../shared/components/Loader";
 
 export default function CategoryPage() {
   const { categoryName } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  
   const category = decodeURIComponent(categoryName || "");
-
-  const [products, setProducts] = useState(() => 
-    ProductAPI.all().filter((p) => p.category === category)
-  );
+  const status = useSelector(selectProductsStatus);
+  const products = useSelector((state) => selectProductsByCategory(state, category));
 
   useEffect(() => {
-    const refresh = () => {
-      setProducts(ProductAPI.all().filter((p) => p.category === category));
-    };
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, [category]);
+    if (status === "idle") dispatch(fetchProducts());
+  }, [dispatch, status]);
+
+  if (status === "loading" || status === "idle") return <Loader text="Загружаем товары…" />;
 
   return (
     <Box>
-      <Stack direction="row" alignItems="center" spacing={2} mb={3}>
-        <AppButton 
-          variant="cancel" 
-          startIcon={<ArrowBackIcon />} 
-          onClick={() => navigate("/")}
-        >
+      <Stack direction="row" sx={{ alignItems: "center" }} spacing={2} mb={3}>
+        <AppButton variant="cancel" startIcon={<ArrowBack />} onClick={() => navigate("/")}>
           Назад в каталог
         </AppButton>
         <Typography variant="h4">Категория: {category}</Typography>

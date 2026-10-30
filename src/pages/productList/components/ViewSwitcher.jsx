@@ -1,7 +1,5 @@
 import { ToggleButtonGroup, ToggleButton, Tooltip } from "@mui/material";
-import GridViewIcon from "@mui/icons-material/GridView";
-import ViewListIcon from "@mui/icons-material/ViewList";
-import CategoryIcon from "@mui/icons-material/Category";
+import { GridView as GridViewIcon, ViewList as ViewListIcon, Category as CategoryIcon } from "@mui/icons-material";
 
 export function ViewSwitcher({ view, onChange }) {
   return (

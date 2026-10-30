@@ -1,8 +1,18 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Box } from "@mui/material";
-import ProductAPI from "../../shared/services/productService";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchProducts, deleteProduct } from "../../store/actions/productActions";
+import { 
+  selectProducts, 
+  selectProductsStatus, 
+  selectProductsError,
+  selectPendingDeleteId,
+  setPendingDeleteId
+} from "../../store/slices/productsSlice";
 import { ConfirmDialog } from "../../shared/components/ConfirmDialog";
+import { Loader } from "../../shared/components/Loader";
+import { ErrorState } from "../../shared/components/ErrorState";
 import { useDocumentTitle } from "../../shared/hooks/useDocumentTitle";
 import { ProductListHeader } from "./components/ProductListHeader";
 import { ProductGrid } from "./components/ProductGrid";
@@ -11,32 +21,40 @@ import { ProductCategoriesView } from "./components/ProductCategoriesView";
 import { useCatalogView } from "./hooks/useCatalogView";
 
 export default function ProductListPage() {
-  const [products, setProducts] = useState(() => ProductAPI.all());
-  const [pendingDeleteId, setPendingDeleteId] = useState(null);
-  const [view, setView] = useCatalogView();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [view, setView] = useCatalogView();
+
+  const products = useSelector(selectProducts);
+  const status = useSelector(selectProductsStatus);
+  const error = useSelector(selectProductsError);
+  const pendingDeleteId = useSelector(selectPendingDeleteId);
 
   useDocumentTitle(`Каталог товаров (${products.length})`);
 
   useEffect(() => {
-    const refresh = () => setProducts([...ProductAPI.all()]);
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, []);
+    dispatch(fetchProducts());
+  }, [dispatch]);
 
   const confirmDelete = () => {
     if (pendingDeleteId !== null) {
-      ProductAPI.delete(pendingDeleteId);
-      setProducts([...ProductAPI.all()]);
+      dispatch(deleteProduct(pendingDeleteId));
     }
-    setPendingDeleteId(null);
   };
 
   const commonProps = {
     products,
     onEdit: (id) => navigate(`/product/${id}/edit`),
-    onDelete: setPendingDeleteId,
+    onDelete: (id) => dispatch(setPendingDeleteId(id)),
   };
+
+  if (status === "failed") {
+    return <ErrorState message={error} onRetry={() => dispatch(fetchProducts())} />;
+  }
+
+  if (status === "loading" || status === "idle") {
+    return <Loader text="Загружаем каталог…" />;
+  }
 
   return (
     <Box>
@@ -54,7 +72,7 @@ export default function ProductListPage() {
         cancelText="Отмена"
         confirmVariant="delete"
         onConfirm={confirmDelete}
-        onCancel={() => setPendingDeleteId(null)}
+        onCancel={() => dispatch(setPendingDeleteId(null))}
       />
     </Box>
   );

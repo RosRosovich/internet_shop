@@ -1,18 +1,18 @@
 import { Grid, Card, CardActionArea, Typography } from "@mui/material";
-import FolderOpenIcon from "@mui/icons-material/FolderOpen";
+import { FolderOpen as FolderOpenIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import ProductAPI from "../../../shared/services/productService";
-import { CATEGORIES } from "../../../shared/constants/categories";
+import { useSelector } from "react-redux";
+import { selectCategories, selectProducts } from "../../../store/slices/productsSlice";
 
 export function ProductCategoriesView() {
   const navigate = useNavigate();
-  const products = ProductAPI.all(); 
+  const categories = useSelector(selectCategories);
+  const products = useSelector(selectProducts);
 
   return (
     <Grid container spacing={2}>
-      {CATEGORIES.map((cat) => {
+      {categories.map((cat) => {
         const count = products.filter((p) => p.category === cat).length;
-        
         return (
           <Grid item key={cat} xs={12} sm={6} md={4} lg={3}>
             <Card
