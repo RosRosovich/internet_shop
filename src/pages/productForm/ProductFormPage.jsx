@@ -3,11 +3,16 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Box, Typography, Stack } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
-import { selectProducts, selectProductsStatus } from "../../store/slices/productsSlice";
+import { 
+  selectProducts, 
+  selectProductsLoading, 
+  selectProductsError 
+} from "../../store/slices/productsSlice";
 import { fetchProducts, createProduct, updateProduct } from "../../store/actions/productActions";
 import { AppButton } from "../../shared/components/AppButton";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Loader } from "../../shared/components/Loader";
+import { ErrorState } from "../../shared/components/ErrorState";
 import { useDocumentTitle } from "../../shared/hooks/useDocumentTitle";
 import { useEscapeKey } from "../../shared/hooks/useEscapeKey";
 import { ProductForm } from "./components/ProductForm";
@@ -18,19 +23,19 @@ export default function ProductFormPage({ mode = "add" }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
+  
   const products = useSelector(selectProducts);
-  const status = useSelector(selectProductsStatus);
+  const loading = useSelector(selectProductsLoading);
+  const error = useSelector(selectProductsError);
   
   const isView = mode === "view";
   const isEdit = mode === "edit";
 
   useEffect(() => {
-    if (status === "idle") {
+    if (products.length === 0) {
       dispatch(fetchProducts());
     }
-  }, [dispatch, status]);
+  }, [dispatch, products.length]);
 
   const initial = (isView || isEdit) 
     ? products.find((p) => String(p.id) === String(id)) 
@@ -39,7 +44,9 @@ export default function ProductFormPage({ mode = "add" }) {
   useDocumentTitle(isView ? `Просмотр: ${initial?.name || ""}` : isEdit ? `Редактирование: ${initial?.name || ""}` : "Новый товар");
   useEscapeKey(() => navigate(-1));
 
-  if ((isView || isEdit) && (status === "loading" || status === "idle")) {
+  if (error) return <ErrorState message={error} onRetry={() => dispatch(fetchProducts())} />;
+  
+  if ((isView || isEdit) && loading && !initial) {
     return <Loader text="Загружаем информацию о товаре..." />;
   }
 
@@ -55,7 +62,6 @@ export default function ProductFormPage({ mode = "add" }) {
   }
 
   const handleSubmit = async (product) => {
-    setIsSubmitting(true);
     try {
       if (isEdit) {
         await dispatch(updateProduct({ ...initial, ...product })).unwrap();
@@ -66,12 +72,10 @@ export default function ProductFormPage({ mode = "add" }) {
       }
     } catch (err) {
       alert(`Ошибка сохранения: ${err}`);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
-  if (isSubmitting) return <Loader text="Сохранение..." />;
+  if (loading) return <Loader text="Сохранение..." />;
 
   return (
     <Box>

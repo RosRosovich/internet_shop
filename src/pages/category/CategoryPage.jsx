@@ -4,11 +4,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { Box, Typography, Stack, Grid } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
 import { fetchProducts } from "../../store/actions/productActions";
-import { selectProductsStatus, selectProductsByCategory } from "../../store/slices/productsSlice";
+import { 
+  selectProductsLoading, 
+  selectProductsError,
+  selectProductsByCategory 
+} from "../../store/slices/productsSlice";
 import { ProductCard } from "../productList/components/ProductCard";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { AppButton } from "../../shared/components/AppButton";
 import { Loader } from "../../shared/components/Loader";
+import { ErrorState } from "../../shared/components/ErrorState";
 
 export default function CategoryPage() {
   const { categoryName } = useParams();
@@ -16,14 +21,16 @@ export default function CategoryPage() {
   const dispatch = useDispatch();
   
   const category = decodeURIComponent(categoryName || "");
-  const status = useSelector(selectProductsStatus);
+  const loading = useSelector(selectProductsLoading);
+  const error = useSelector(selectProductsError);
   const products = useSelector((state) => selectProductsByCategory(state, category));
 
   useEffect(() => {
-    if (status === "idle") dispatch(fetchProducts());
-  }, [dispatch, status]);
+    dispatch(fetchProducts());
+  }, [dispatch]);
 
-  if (status === "loading" || status === "idle") return <Loader text="Загружаем товары…" />;
+  if (error) return <ErrorState message={error} onRetry={() => dispatch(fetchProducts())} />;
+  if (loading && products.length === 0) return <Loader text="Загружаем товары…" />;
 
   return (
     <Box>

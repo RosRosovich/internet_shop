@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchProducts, deleteProduct } from "../../store/actions/productActions";
 import { 
   selectProducts, 
-  selectProductsStatus, 
+  selectProductsLoading,
   selectProductsError,
   selectPendingDeleteId,
   setPendingDeleteId
@@ -26,7 +26,7 @@ export default function ProductListPage() {
   const [view, setView] = useCatalogView();
 
   const products = useSelector(selectProducts);
-  const status = useSelector(selectProductsStatus);
+  const loading = useSelector(selectProductsLoading);
   const error = useSelector(selectProductsError);
   const pendingDeleteId = useSelector(selectPendingDeleteId);
 
@@ -48,11 +48,11 @@ export default function ProductListPage() {
     onDelete: (id) => dispatch(setPendingDeleteId(id)),
   };
 
-  if (status === "failed") {
+  if (error) {
     return <ErrorState message={error} onRetry={() => dispatch(fetchProducts())} />;
   }
 
-  if (status === "loading" || status === "idle") {
+  if (loading && products.length === 0) {
     return <Loader text="Загружаем каталог…" />;
   }
 
