@@ -1,4 +1,5 @@
-const BASE_URL = "http://localhost:3001/products";
+const BASE_URL =
+  import.meta.env.VITE_API_URL ?? "http://localhost:3001/products";
 
 const handleResponse = async (res) => {
   if (!res.ok) {

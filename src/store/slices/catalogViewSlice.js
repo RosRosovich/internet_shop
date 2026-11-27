@@ -1,16 +1,26 @@
 import { createSlice, createSelector } from "@reduxjs/toolkit";
 
 const STORAGE_KEY = "catalogView";
+const ALLOWED_VIEWS = ["grid", "list", "categories"];
 
-const initialState = {
-  view: localStorage.getItem(STORAGE_KEY) || "grid", // "grid" | "list" | "categories"
-};
+function readInitialView() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  return ALLOWED_VIEWS.includes(saved) ? saved : "grid";
+}
 
 const catalogViewSlice = createSlice({
   name: "catalogView",
-  initialState,
-  reducers: {}, 
+  initialState: { view: readInitialView() },
+  reducers: {
+    setCatalogView(state, action) {
+      if (!ALLOWED_VIEWS.includes(action.payload)) return;
+      state.view = action.payload;
+      localStorage.setItem(STORAGE_KEY, action.payload);
+    },
+  },
 });
+
+export const { setCatalogView } = catalogViewSlice.actions;
 
 export const selectCatalogView = (state) => state.catalogView.view;
 
@@ -31,10 +41,9 @@ export const selectIsCategoriesView = createSelector(
 
 export const selectCatalogViewLabel = createSelector(
   [selectCatalogView],
-  (view) => {
-    const labels = { grid: "Плитка", list: "Список", categories: "Категории" };
-    return labels[view] ?? "Неизвестно";
-  }
+  (view) =>
+    ({ grid: "Плитка", list: "Список", categories: "Категории" }[view] ??
+      "Неизвестно")
 );
 
 export default catalogViewSlice.reducer;

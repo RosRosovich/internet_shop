@@ -1,4 +1,4 @@
-import { Stack, Typography, Box } from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 import { Add as AddIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { AppButton } from "../../../shared/components/AppButton";
@@ -13,16 +13,16 @@ export function ProductListHeader({ count, view, onViewChange }) {
       justifyContent="space-between"
       alignItems={{ xs: "flex-start", sm: "center" }}
       spacing={2}
-      mb={3}
+      mb={4}
     >
-      <Box>
+      <Stack spacing={0.5}>
         <Typography variant="h4">Каталог товаров</Typography>
         <Typography variant="body2" color="text.secondary">
-          Всего: {count}
+          Всего позиций: <strong>{count}</strong>
         </Typography>
-      </Box>
+      </Stack>
 
-      <Stack direction="row" spacing={1} alignItems="center">
+      <Stack direction="row" spacing={1.5} alignItems="center">
         <ViewSwitcher view={view} onChange={onViewChange} />
         <AppButton
           variant="primary"
